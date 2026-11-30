@@ -51,8 +51,8 @@ Feature checklist — all must be yes:
   `` html`` ``, Redux's `subscribe`, htmx's `morph` — so humans *and* AI
   models can lean on what they already know. Only the deltas need docs.
 - **One store, light DOM, morphed strings.** Components read shared state,
-  render HTML strings, and morph the live DOM. No virtual DOM, no shadow DOM,
-  no props plumbing.
+  render HTML strings, and morph the live DOM. No virtual DOM, no shadow DOM
+  in components, no props plumbing.
 
 ## Modules
 
@@ -83,12 +83,17 @@ Morphs `target`'s children to match an HTML string (Idiomorph,
 scroll, and node identity. The **value of the field being typed into is never
 overwritten**: re-rendering on every keystroke can't wipe text, jump the
 cursor, or break IME composition; the value resyncs from markup once the input
-blurs. `ignoreActiveValue` is passed to Idiomorph **only while an input,
+blurs. `ignoreActiveValue` is passed to Idiomorph **only while a text-like input,
 textarea or contenteditable holds focus**, because it skips the focused
 element's whole subtree rather than just its value — left on unconditionally,
 a focused `<button>` keeps the label it had before the click that changed it.
-Force it either way with an explicit `ignoreActiveValue` in `options`. Two
-rules:
+For the same reason, `submit`, `reset`, `button`, `image`, `checkbox` and
+`radio` inputs do not count: their `value` is a label or fixed, never typed.
+Force it either way with an explicit `ignoreActiveValue` in `options`. The
+protection also holds inside a shadow root (the kit's `<a2ui-surface>`): there
+Idiomorph sees only the host as `document.activeElement`, so `morph()` skips
+the focused node itself through `beforeNodeMorphed` — attributes included,
+until it blurs. Two rules:
 
 - Give list items **stable `id` attributes** (`id="tx-42"`) so reorders pair
   nodes correctly.
@@ -146,7 +151,10 @@ customElements.define('monthly-list', MonthlyList);
 - Work after the render (focus, measuring, CSSOM styles): override `update()`
   and call `super.update()` first. It runs even when the morph was skipped.
 
-Light DOM only — global CSS applies; no shadow root.
+Components use light DOM only: global CSS applies, and `AurilElement` never
+attaches a shadow root. `morph()` is not bound to that rule. It works in any
+root, so a kit part that needs isolation (`<a2ui-surface>`, drawing an agent's
+UI) renders into its own shadow root and keeps the typing protection there.
 
 ### store.js — `Store`
 

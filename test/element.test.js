@@ -159,3 +159,27 @@ test('a parent update leaves the rendered content of a nested component alone', 
   expect(parent.querySelector('#c')?.innerHTML).toBe('<b>child</b>');
   parent.remove();
 });
+
+test('update() relabels a focused submit input — its value is a label, not typing', () => {
+  const el = create({ label: 'Save', render() { return `<input type="submit" class="s" value="${this.label}">`; } });
+  document.body.append(el);
+  const submit = /** @type {HTMLInputElement} */ (el.querySelector('input.s'));
+  submit.focus();
+
+  el.label = 'Saved';
+  el.update();
+  expect(submit.value).toBe('Saved');
+  el.remove();
+});
+
+test('update() applies checked to a focused checkbox — a click is not typing', () => {
+  const el = create({ on: false, render() { return `<input type="checkbox" class="c" ${this.on ? 'checked' : ''}>`; } });
+  document.body.append(el);
+  const box = /** @type {HTMLInputElement} */ (el.querySelector('input.c'));
+  box.focus();
+
+  el.on = true; // e.g. another tab ticked it; this tab's focused box must follow
+  el.update();
+  expect(box.checked).toBe(true);
+  el.remove();
+});
