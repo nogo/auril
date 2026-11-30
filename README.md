@@ -8,9 +8,17 @@ a component compiler. Files ship as plain ES modules. The debugger shows the
 same source you wrote.
 
 The kernel is intentionally small: top-level `src/*.js` stays under a 600-line
-budget, enforced in CI, plus one vendored DOM morphing file.
+budget, enforced in CI. Today it is 564 lines across nine files. On top sits
+one vendored file, [Idiomorph](https://github.com/bigskysoftware/idiomorph)
+v0.8.0 for DOM morphing: 1,471 lines, pinned, outside the budget.
 
 ## Why
+
+Every small personal app (a pantry tracker, a local dashboard, a quick CRUD
+tool) hits the same wall. Plain vanilla JS gets messy once you need shared
+state, routing, and DOM updates that keep input focus. A mainstream framework
+brings a bundler, `node_modules`, a build step, and a dependency tree that
+breaks the next time you open the repo in six months.
 
 Personal apps rarely need a framework stack. They need a few boring pieces:
 
@@ -18,7 +26,8 @@ Personal apps rarely need a framework stack. They need a few boring pieces:
 - non-destructive DOM updates
 - custom elements with lifecycle cleanup
 - one shared store
-- a small History API router
+- a small Navigation API router
+- a WebSocket that reconnects itself
 - event delegation
 - debug logging when requested
 
@@ -139,7 +148,8 @@ list is empty.
 an HTML string while preserving focus, selection, scroll, and node identity.
 The focused element's value is never overwritten (`ignoreActiveValue`), so an
 input that triggers a re-render on every keystroke keeps its text, cursor, and
-IME composition; the value resyncs from markup on blur. Bind such inputs in
+IME composition; the value resyncs from markup on blur. This also holds inside
+a shadow root. Bind such inputs in
 markup (`value="${s.query}"`) so they also stay correct while not focused.
 
 Give repeated items stable `id` attributes so reorders pair the right nodes:
@@ -148,9 +158,12 @@ Give repeated items stable `id` attributes so reorders pair the right nodes:
 html`<li id="todo-${todo.id}">${todo.text}</li>`;
 ```
 
-Idiomorph uses `Element.moveBefore()` where available (Chrome 133+), so a reorder
-moves nodes atomically: iframes keep their content, running animations don't
-restart, and nested custom elements don't see a disconnect/reconnect cycle.
+Idiomorph uses `Element.moveBefore()` where available (Chrome 133+, Firefox), so
+a reorder moves nodes atomically: iframes keep their content, focus stays, and
+a nested `AurilElement` is not remounted (it defines `connectedMoveCallback`).
+A reorder can still restart a running CSS animation: Idiomorph parks some
+moved nodes outside the list, and Chrome restarts an animation on a move into
+another parent.
 
 ### `AurilElement`
 
@@ -330,6 +343,28 @@ import { html, AurilElement, Store } from './auril/index.js';
 Upgrade deliberately by re-running `vendor.sh` and reviewing the diff like any
 dependency bump.
 
+## The Kit
+
+When two apps carry the same UI code, it moves to `kit/`, not into the kernel.
+The kit does not count against the 600-line budget, the kernel never imports
+it, and an app copies only the parts it uses.
+
+- `tokens.css`, `base.css`: the token contract and house styles. Every rule
+  sits in `:where()`, so one app class overrides it.
+- `<a2ui-surface>`: draws an [A2UI](https://a2ui.org) v1.0 surface. A2UI is an
+  open format in which an AI agent sends UI as JSON data, not code. Nothing the
+  agent writes runs, and each surface renders in its own shadow root.
+- `confirm.js` (a two-tap delete) and `icons.js` (Lucide icons as inline SVG).
+- `starter/`: an app shell with login, an offline service worker and one screen.
+
+```sh
+./new-app.sh ../pantry "Pantry"        # new app: shell, kernel, kit, AGENTS.md
+./kit.sh ../my-app/web/kit a2ui confirm # parts into an existing app
+```
+
+See [kit/KIT.md](./kit/KIT.md) for the components and
+[kit/UI.md](./kit/UI.md) for the UI standard.
+
 ## Development
 
 Run the dev server (static files, live reload, SPA deep-link fallback):
@@ -382,14 +417,19 @@ src/
   dev.js         opt-in debug logging
   index.js       public exports
   vendor/        pinned third-party code
-examples/        demo gallery (todos, counter, async, router, animation, dbmonster); examples/todos/ is the canonical usage reference
+kit/             shared UI parts outside the budget (KIT.md, UI.md)
+starter/         app shell that new-app.sh copies
+examples/        demo gallery (todos, counter, async, router, animation, a2ui, dbmonster); examples/todos/ is the canonical usage reference
 test/            bun tests (happy-dom)
 bench/           browser benchmarks (Playwright + system Chrome); results.json is committed
 FRAMEWORK.md     compact canonical framework contract
 PERFORMANCE.md   measured costs, closed decisions, revisit triggers
 ALTERNATIVES.md  researched landscape of alternative kernels
 vendor.sh        copy kernel into an app
+kit.sh           copy kit parts into an app
+new-app.sh       start a new app from the starter, with an AGENTS.md for coding agents
 serve.js         static dev server (live reload, SPA fallback)
+index.html       project site; site.js shows its own source with auril
 ```
 
 ## Guardrail For Changes
@@ -407,5 +447,5 @@ behavior is not part of the framework.
 MIT — see [LICENSE](./LICENSE). `vendor.sh` copies the license file into the
 destination, so vendored copies carry the notice MIT requires.
 
-`src/vendor/idiomorph.js` is Idiomorph v0.7.4 under Zero-Clause BSD, which
+`src/vendor/idiomorph.js` is Idiomorph v0.8.0 under Zero-Clause BSD, which
 imposes no notice requirement of its own.
