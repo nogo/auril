@@ -420,11 +420,11 @@ kernel piece and the local-state convention in ~180 lines.
 
 ## Versions
 
-- **Idiomorph (vendored)**: v0.7.4 (`src/vendor/idiomorph.js` at tag v0.7.4,
-  2025-09-29, Zero-Clause BSD). Only local change: trailing
+- **Idiomorph (vendored)**: v0.8.0 (`src/vendor/idiomorph.js` at tag v0.8.0,
+  2026-09-05, Zero-Clause BSD). Only local change: trailing
   `export {Idiomorph};`. Upgrade by replacing the file from the tag and
   re-appending the export, then re-checking `src/vendor/idiomorph.d.ts` (see
-  DX below) against the file's own typedefs. v0.7.x uses `Element.moveBefore()` where available
+  DX below) against the file's own typedefs. It uses `Element.moveBefore()` where available
   (Chrome 133+ and Firefox; not Safari as of 2026-11), falling back to `insertBefore` — so list reorders preserve
   iframe content, running animations, and focus, and do not fire
   disconnect/reconnect on nested custom elements.
@@ -468,3 +468,10 @@ kernel piece and the local-state convention in ~180 lines.
   `{ viewTransitions: false }` when re-vendoring. Kernel: 496/600 lines.
 - **Kernel, 2026-11**: new `socket()`. Five apps hand-rolled a reconnecting
   WebSocket, one with `ws://` hardcoded. Kernel: 551/600 lines.
+- **Idiomorph, 2026-11**: v0.7.4 → v0.8.0. Fixes a throw on a focused
+  checkbox: in the todos example, a toggle followed by an edit dropped a render
+  ("render failed in <todo-app>"). New: a console warning for duplicate ids.
+  `beforeAttributeUpdated` no longer fires for unchanged values. The stress run
+  (20 scenarios, a 1,500-tree fuzz, all examples) found no regression;
+  benchmarks moved within run-to-run spread. `idiomorph.d.ts` drops
+  `head.ignore` and takes any `Node` as the morph target.

@@ -14,7 +14,6 @@
 export interface IdiomorphHeadConfig {
   style?: 'merge' | 'append' | 'morph' | 'none';
   block?: boolean;
-  ignore?: boolean;
   shouldPreserve?: (element: Element) => boolean;
   shouldReAppend?: (element: Element) => boolean;
   shouldRemove?: (element: Element) => boolean;
@@ -53,7 +52,7 @@ export interface IdiomorphConfig {
 
 export declare const Idiomorph: {
   morph(
-    oldNode: Element | Document,
+    oldNode: Node,
     newContent: Element | Node | HTMLCollection | Node[] | string | null,
     config?: IdiomorphConfig,
   ): undefined | Node[];
