@@ -403,16 +403,16 @@ fan-out.
 
 The four measured results that constrain how components are written:
 
-1. `render()` is **2–3 % of an update**. `update()`'s string memo skips the
+1. `render()` is **1–2 % of an update**. `update()`'s string memo skips the
    *morph*, not the render — never weaken it, never optimise `render()`.
 2. **Morph cost tracks tree size, not change size** — a one-row change costs
-   84–97 % of changing every row, and **86–90 % of morph is the tree walk**, not
+   82–100 % of changing every row, and **86–90 % of morph is the tree walk**, not
    the HTML parse. Together these are the basis for the ~250-node ceiling in
    Conventions: the walk runs in full regardless, so the only lever is a smaller
    tree. Any "the change is small so the morph is cheap" argument is invalid.
-3. Morph costs **5–7× `innerHTML`**, which is the price of keeping node identity
+3. Morph costs **6–9× `innerHTML`** on Chrome 158 (5–7× on Chrome 150), which is the price of keeping node identity
    and focus — `innerHTML` measurably loses both. Not a reason to switch.
-4. The fan-out tax is **~1.4 µs per idle subscribed component**. Negligible;
+4. The fan-out tax is **~1.2 µs per idle subscribed component**. Negligible;
    bare `watch()` needs no optimisation and no convention.
 
 Full numbers, methodology, closed decisions, and revisit triggers live in

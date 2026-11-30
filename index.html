@@ -616,10 +616,10 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
       <h2>Morphing is not free. Here is the bill.</h2>
 
       <div class="figures">
-        <div><b>5.6×</b><span>morph vs <code>innerHTML</code> at 250 nodes</span></div>
-        <div><b>2–3 %</b><span>of an update spent building the string</span></div>
+        <div><b>6.8×</b><span>morph vs <code>innerHTML</code> at 250 nodes</span></div>
+        <div><b>1–2 %</b><span>of an update spent building the string</span></div>
         <div><b>~250</b><span>node ceiling per component</span></div>
-        <div><b>1.4 µs</b><span>tax per idle subscribed component</span></div>
+        <div><b>1.2 µs</b><span>tax per idle subscribed component</span></div>
       </div>
 
       <div class="prose" style="margin-bottom:1.2rem">
@@ -636,15 +636,15 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
             <tr><th>Nodes</th><th class="n">render</th><th class="n">morph</th><th class="n">innerHTML</th><th class="n">morph ÷ innerHTML</th></tr>
           </thead>
           <tbody>
-            <tr><td>250</td><td class="n">0.105</td><td class="n">6.2</td><td class="n">1.10</td><td class="n">5.6×</td></tr>
-            <tr><td>1000</td><td class="n">0.475</td><td class="n">31.9</td><td class="n">4.80</td><td class="n">6.6×</td></tr>
+            <tr><td>250</td><td class="n">0.102</td><td class="n">6.1</td><td class="n">0.90</td><td class="n">6.8×</td></tr>
+            <tr><td>1000</td><td class="n">0.450</td><td class="n">26.7</td><td class="n">3.10</td><td class="n">8.6×</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="prose" style="margin-top:1.4rem">
         <p>
-          <strong>Morphing costs 5–7× <code>innerHTML</code>.</strong> It does
+          <strong>Morphing costs 6–9× <code>innerHTML</code>.</strong> It does
           everything <code>innerHTML</code> does, then builds id maps and diffs.
           The multiplier buys node identity and focus, which
           <code>innerHTML</code> cannot keep at any speed. The benchmark checks
@@ -653,7 +653,7 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         </p>
         <p>
           Building the string is free. Applying it is not, and the cost follows
-          <em>tree size, not change size</em>: changing one row costs 84–97 % of
+          <em>tree size, not change size</em>: changing one row costs 82–100 % of
           changing every row. One rule falls out of the numbers. <strong>Keep a
           component under ~250 nodes.</strong> Split a larger view into several
           components, each with a scoped <code>watch(selector, cb)</code>. Fan-out

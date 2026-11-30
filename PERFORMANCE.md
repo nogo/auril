@@ -7,14 +7,15 @@ we could use) and [FRAMEWORK.md](./FRAMEWORK.md) (the contract).
 Regenerate with `bun run bench`: it prints these tables and rewrites
 `bench/results.json`. Only the interpretation below is hand-maintained.
 
-## Baseline — 2026-08
+## Baseline — 2026-11
 
-Chrome 150 headless, macOS, **4× CPU throttle** (the target profile: a mid-range
+Chrome 158 headless, macOS, Idiomorph v0.8.0, **4× CPU throttle** (the target profile: a mid-range
 phone, not this laptop). All figures are p50 milliseconds per operation, kernel
 time only — layout and paint excluded.
 
-The tables below are one representative run; `bench/results.json` holds the most
-recent, and it will differ within the ~15 % noise band described at the end. Do
+The tables below are the median of three consecutive runs, and
+`bench/results.json` holds that same run. A new run will differ within the
+~15 % noise band described at the end. Do
 not chase exact agreement between the two — read the ratios and shares, which
 reproduce, rather than the absolute milliseconds, which do not.
 
@@ -22,15 +23,15 @@ reproduce, rather than the absolute milliseconds, which do not.
 
 | Nodes | render | morph | innerHTML | morph ÷ innerHTML |
 |---|---|---|---|---|
-| 250 | 0.105 | 6.2 | 1.10 | 5.6× |
-| 1000 | 0.475 | 31.9 | 4.80 | 6.6× |
+| 250 | 0.102 | 6.1 | 0.90 | 6.8× |
+| 1000 | 0.450 | 26.7 | 3.10 | 8.6× |
 
 ### 2 — Narrow update: one row of N changes
 
 | Nodes | render | morph | innerHTML | morph ÷ innerHTML |
 |---|---|---|---|---|
-| 250 | 0.115 | 5.1 | 1.07 | 4.8× |
-| 1000 | 0.433 | 26.8 | 3.80 | 7.1× |
+| 250 | 0.095 | 5.0 | 0.80 | 6.3× |
+| 1000 | 0.415 | 27.1 | 3.30 | 8.2× |
 
 Node identity and focus after one update — **morph: both kept. innerHTML: both
 lost.** Asserted by the benchmark, not assumed.
@@ -44,45 +45,65 @@ excluded from the timing (Idiomorph consumes the content it is given).
 
 | Nodes | string bytes | from string | from nodes | parse | parse share | template floor |
 |---|---|---|---|---|---|---|
-| 250 | 11 702 | 4.9 | 4.4 | 0.5 | 10 % | 0.9 |
-| 1000 | 46 986 | 26.5 | 22.8 | 3.7 | 14 % | 3.0 |
+| 250 | 11 702 | 5.3 | 4.3 | 1.0 | 19 % | 0.8 |
+| 1000 | 46 986 | 25.6 | 23.0 | 2.6 | 10 % | 2.8 |
 
 `template floor` is `template.innerHTML = str` — the cheapest possible parse of
-the same string. At 1000 nodes Idiomorph's parse (3.3–3.7 across runs) sits at or
-only just above that floor (3.0–3.1), so despite `parseContent()` doing a
+the same string. At 1000 nodes Idiomorph's parse (2.6–3.7 across runs) sits at or
+near that floor (2.8–3.1), so despite `parseContent()` doing a
 whole-string SVG-stripping regex and a full `DOMParser` document parse rather
 than a template assignment, it costs little more than the minimum. **There is no
 meaningful win in the parse path either — not upstream, not locally.**
 
-**The 250-node parse figure is noise**: a difference of two ~5 ms measurements,
-and it lands *below* the theoretical floor, which is impossible except by
-measurement error. The 1000-node row is the load-bearing one. The split itself
-reproduced across runs at 40 and 60 samples (14 % / 13 %), so the conclusion is
-not an artefact of one run even though the individual figures move.
+**The 250-node parse figure is noise**: a difference of two ~5 ms measurements.
+Across runs it moved between 10 % and 19 %, and in 2026-08 it landed *below*
+the theoretical floor, which is impossible except by measurement error. The
+1000-node row is the load-bearing one. Its split reproduced in every run
+(2026-08: 14 % and 13 %; 2026-11: 13 %, 13 % and 10 %), so the conclusion is not
+an artefact of one run even though the individual figures move.
 
 Cross-check on the harness: scenario 1 measures morph at 1000 nodes through
-`src/morph.js` (26.8 ms), scenario 4 measures it through Idiomorph directly
-(26.5 ms). The wrapper adds nothing and both scenarios measure the same thing.
+`src/morph.js` (26.7 ms), scenario 4 measures it through Idiomorph directly
+(25.6 ms). The 4 % gap is inside the noise band: the wrapper adds nothing
+measurable, and both scenarios measure the same thing.
 
 ### 3 — Fan-out: one store patch, N subscribed components (`bench/fanout.js`)
 
 | Components | broad p50 | broad p95 | scoped p50 | scoped p95 | tax / idle component |
 |---|---|---|---|---|---|
-| 10 | 0.140 | 0.200 | 0.120 | 0.160 | 2.2 µs |
-| 50 | 0.181 | 0.281 | 0.129 | 0.176 | 1.1 µs |
-| 200 | 0.400 | 0.680 | 0.129 | 0.143 | 1.4 µs |
+| 10 | 0.140 | 0.220 | 0.105 | 0.135 | 3.9 µs |
+| 50 | 0.170 | 0.295 | 0.102 | 0.160 | 1.4 µs |
+| 200 | 0.352 | 0.410 | 0.117 | 0.145 | 1.2 µs |
 
-`broad` = `this.watch()`, `scoped` = `this.watch(selector, cb)`.
+`broad` = `this.watch()`, `scoped` = `this.watch(selector, cb)`. The tax at 10
+components is a difference of two ~0.1 ms figures and moves between 0.8 and
+9.4 µs across runs; the 200-component row (1.2 µs in all three runs) is the
+load-bearing one.
+
+### Changes since the 2026-08 baseline
+
+Two things changed between the baselines: Chrome 150 → 158, and Idiomorph
+v0.7.4 → v0.8.0.
+
+- **Morph did not move.** 250 nodes: 6.2 → 5.2–6.9 ms. 1000 nodes: 31.9 →
+  25.6–29.4 ms. Both inside the noise band.
+- **`innerHTML` got about 20 % faster.** 250 nodes: 1.10 → 0.80–0.90 ms.
+  1000 nodes: 4.80 → 3.10–3.50 ms. auril is not on that path, so the browser
+  update is the likely cause; it was not isolated.
+- **So the ratio rose from 5–7× to 6–9×.** Morph did not get slower; the
+  baseline it is compared to got faster.
+- **The parse/walk split and the fan-out tax hold:** walk 87–90 %, tax
+  1.2 µs per idle component.
 
 ## What the numbers say
 
 1. **Building the string is free; applying it is everything.** `render()` is
-   2–3 % of an update. `update()`'s string memo skips the *morph*, not the
+   1–2 % of an update. `update()`'s string memo skips the *morph*, not the
    render — it is therefore the single highest-value line in the kernel.
 2. **Morph cost tracks tree size, not change size.** Changing one row costs
-   84–97 % of changing every row across runs. Idiomorph parses the new string
+   82–100 % of changing every row across runs. Idiomorph parses the new string
    and walks both trees regardless of how little differs.
-3. **Morph costs 5–7× `innerHTML`** for the same final DOM — it does everything
+3. **Morph costs 6–9× `innerHTML`** for the same final DOM (5–7× on Chrome 150) — it does everything
    `innerHTML` does (parse the string) *plus* build id maps and diff. That
    multiplier is the price of preserving node identity and focus, which
    `innerHTML` cannot do at any speed.
@@ -91,8 +112,8 @@ Cross-check on the harness: scenario 1 measures morph at 1000 nodes through
    consequential number here: it means caching parses is not the lever, and it
    is why the ceiling in (5) is the whole mitigation rather than a stopgap.
 5. **Fan-out is negligible.** Scoped cost is flat in N; broad cost is linear at
-   ~1.4 µs per idle subscribed component, reaching the 8 ms budget somewhere
-   around 5 000 components.
+   ~1.2 µs per idle subscribed component, reaching the 8 ms budget somewhere
+   around 6 000 components.
 
 (2) and (4) are the basis for the **~250-node per-component ceiling** in
 FRAMEWORK.md Conventions — if the cost is a tree walk that runs in full
@@ -123,9 +144,9 @@ before being measured, and both were wrong.
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Optimise `` html`` `` / `render()`? | **No** | 2–3 % of update cost |
+| Optimise `` html`` `` / `render()`? | **No** | 1–2 % of update cost |
 | Weaken or remove `update()`'s memo? | **Never** | It is what skips the other 97 % |
-| Add kernel API to reduce fan-out (auto-scoping, dirty-tracking)? | **No** | ~1.4 µs per idle component; budget not reached until ~5 000 |
+| Add kernel API to reduce fan-out (auto-scoping, dirty-tracking)? | **No** | ~1.2 µs per idle component; budget not reached until ~6 000 |
 | Document a rule against bare `watch()`? | **No** | Same; the rule would cost clarity and buy nothing |
 | Swap morph for `innerHTML` anywhere a component re-renders? | **No** | Measured loss of node identity and focus |
 | Change `morph()` to accept pre-parsed nodes? | **No** | Would recover 10–14 %, cost an API change, and `src/morph.js` is string-only by construction (`String(content)`). Not worth it |

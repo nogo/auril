@@ -388,9 +388,9 @@ See [kit/KIT.md](./kit/KIT.md) for the components and
 Morphing is not free. Measured in Chrome under a 4× CPU throttle, a mid-range
 phone:
 
-- Morphing costs 5–7× `innerHTML`. The multiplier buys node identity and
+- Morphing costs 6–9× `innerHTML`. The multiplier buys node identity and
   focus, which `innerHTML` cannot keep at any speed.
-- The cost follows tree size, not change size: changing one row costs 84–97 %
+- The cost follows tree size, not change size: changing one row costs 82–100 %
   of changing every row.
 - So keep a component under ~250 nodes. Split a larger view into several
   components, each with a scoped `watch(selector, cb)`.
