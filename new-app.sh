@@ -19,4 +19,19 @@ find "$DEST/web" -type f \( -name '*.js' -o -name '*.html' -o -name '*.webmanife
 find "$DEST/web" -type f -name '*.bak' -exec rm {} +
 "$SRC"/vendor.sh "$DEST/web/auril" >/dev/null
 "$SRC"/kit.sh "$DEST/web/kit" base confirm icons >/dev/null
+# Coding agents read AGENTS.md at the repo root; point them at the contract.
+if [ -e "$DEST/AGENTS.md" ]; then
+  echo "kept the existing $DEST/AGENTS.md; point it at web/auril/FRAMEWORK.md yourself"
+else
+  cat > "$DEST/AGENTS.md" <<'EOF'
+# AGENTS.md
+
+This app's frontend uses auril.js, vendored in `web/auril/`.
+
+- Read `web/auril/FRAMEWORK.md` before you change anything in `web/`. It is the whole contract.
+- Read `web/kit/UI.md` before you change markup or styles. It names the tokens, classes and recipes.
+- Do not edit `web/auril/` or `web/kit/` in place. They are vendored copies: fix them in auril.js, then vendor again.
+- Add no build step. The files in `web/` are the files the browser runs.
+EOF
+fi
 echo "new app $NAME -> $DEST/web; serve that folder, and give it the server contract in web/kit/UI.md"
