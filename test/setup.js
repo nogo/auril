@@ -4,3 +4,8 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 GlobalRegistrator.register();
+
+// happy-dom has no Navigation API, and router.js reads globalThis.navigation
+// once at import. Any test file that imports index.js loads the router, so the
+// fake must exist before the first test file runs, not inside router.test.js.
+/** @type {any} */ (globalThis).navigation = new EventTarget();

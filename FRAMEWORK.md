@@ -354,9 +354,12 @@ Headless DOM tests use happy-dom via a dev-only
 `devDependency` and a `test/setup.js` preload (`bunfig.toml`). Like `typescript`,
 it is a dev tool only — never a runtime dependency, never vendored (`vendor.sh`
 copies `src/`, this file, and `LICENSE`). Where happy-dom lacks a platform API,
-the test puts a fake on `globalThis` first: `navigation` for the router,
-`WebSocket` for the socket (Bun itself ships `URLPattern`). `morph.js` is tested
-through `AurilElement.update()`; `bench/run.js` drives a real browser.
+a fake goes on `globalThis`. A module that reads the API at import gets it in
+`test/setup.js`, before any test file loads: `navigation` for the router, which
+any import of `index.js` loads. A module that reads it per call gets it in its
+test: `WebSocket` for the socket. Bun itself ships `URLPattern`. `morph.js` is tested
+through `AurilElement.update()`, and directly for the shadow-root case in
+`test/morph.test.js`; `bench/run.js` drives a real browser.
 
 `src/vendor/idiomorph.d.ts` is a hand-written declaration file, not generated.
 Idiomorph writes its JSDoc in Closure style (`function(X): Y`), which TypeScript
@@ -497,6 +500,12 @@ kernel piece and the local-state convention in ~180 lines.
   Idiomorph look at `document.activeElement`, which is the host there; it now
   reads the target's own root. `test/morph.test.js` is new.
   Kernel: 563/600 lines.
+- **Kernel, 2026-11 (fix)**: a focused `<input type="submit">` kept its old
+  label after a re-render: `morph()` counted every focused input as typing, and
+  a submit input's value is its label. Button-like inputs, checkboxes and radios
+  no longer count. The router test no longer depends on file order: its fake
+  `navigation` moved to `test/setup.js`, because any import of `index.js` loads
+  the router first. Kernel: 564/600 lines.
 - **Idiomorph, 2026-11**: v0.7.4 → v0.8.0. Fixes a throw on a focused
   checkbox: in the todos example, a toggle followed by an edit dropped a render
   ("render failed in <todo-app>"). New: a console warning for duplicate ids.

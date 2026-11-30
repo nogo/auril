@@ -1,14 +1,12 @@
 import { test, expect, beforeAll } from 'bun:test';
 
-// happy-dom has no Navigation API; the router reads globalThis.navigation
-// once at import, so a fake goes in first.
-const navigation = new EventTarget();
+// The fake Navigation API comes from test/setup.js, before any module loads.
+const navigation = /** @type {EventTarget} */ (/** @type {any} */ (globalThis).navigation);
 let Router;
 /** @type {(value?: unknown) => void} */
 let finishSlow = () => {};
 const slow = new Promise((resolve) => { finishSlow = resolve; });
 beforeAll(async () => {
-  /** @type {any} */ (globalThis).navigation = navigation;
   ({ Router } = await import('../src/router.js'));
   new Router()
     .route('/a', () => {})

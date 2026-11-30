@@ -49,7 +49,7 @@ Peak RSS: no command yet; the kernel runs inside apps. `bun run bench` (system C
 ### Tests
 - `bun:test`, one file per module: `test/<module>.test.js`.
 - DOM comes from happy-dom, preloaded by `test/setup.js` (`bunfig.toml`).
-- A platform API happy-dom lacks gets a fake on `globalThis` before a dynamic `import()` of the module (see `test/router.test.js`).
+- A platform API happy-dom lacks gets a fake on `globalThis`. If a module reads the API at import, the fake goes in `test/setup.js`: any test file may load that module first through `index.js`. If it reads the API per call, the fake goes in the test (see `test/socket.test.js`).
 - Wait for a microtask with `await tick()`, never a timer.
 - Assert through the public API only: DOM content, store state, `reportError` calls.
 
