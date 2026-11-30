@@ -13,8 +13,10 @@ mkdir -p "$DEST/web"
 cp -R "$SRC"/starter/. "$DEST/web/"
 # The name goes into markup and JS strings; keep it to letters, digits and spaces.
 printf '%s' "$NAME" | grep -q '^[A-Za-z0-9 ]*$' || { echo "use letters, digits and spaces in the name"; exit 1; }
+# -i.bak, not -i: BSD sed (macOS) reads a bare -i's next word as the suffix.
 find "$DEST/web" -type f \( -name '*.js' -o -name '*.html' -o -name '*.webmanifest' \) \
-  -exec sed -i "s/__APP_NAME__/$NAME/g; s/__APP_KEY__/$KEY/g" {} +
+  -exec sed -i.bak "s/__APP_NAME__/$NAME/g; s/__APP_KEY__/$KEY/g" {} +
+find "$DEST/web" -type f -name '*.bak' -exec rm {} +
 "$SRC"/vendor.sh "$DEST/web/auril" >/dev/null
 "$SRC"/kit.sh "$DEST/web/kit" base confirm icons >/dev/null
 echo "new app $NAME -> $DEST/web; serve that folder, and give it the server contract in web/kit/UI.md"
