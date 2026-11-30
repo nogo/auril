@@ -19,3 +19,10 @@ test('FRAMEWORK.md stays under the 5,000 words the landing page promises', async
   const text = await Bun.file(new URL('../FRAMEWORK.md', import.meta.url)).text();
   expect(text.split(/\s+/).filter(Boolean).length).toBeLessThan(5000);
 });
+
+// README.md shows the same file as its example; it must not drift either.
+test('the README example equals examples/counter/app.js', async () => {
+  const readme = await Bun.file(new URL('../README.md', import.meta.url)).text();
+  const file = await Bun.file(new URL('../examples/counter/app.js', import.meta.url)).text();
+  expect(readme).toContain('```js\n' + file.replace(/\n$/, '') + '\n```');
+});

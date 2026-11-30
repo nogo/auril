@@ -1,59 +1,68 @@
 # auril.js
 
-A no-build frontend kernel for personal apps.
+**View source is back.** Every file your app runs is the file in your repo.
+No build, no bundler, no `node_modules`. The browser does the rest.
 
-auril.js is a tiny set of browser-native primitives for building small
-stateful web apps without npm, a bundler, transpilation, JSX, a virtual DOM, or
-a component compiler. Files ship as plain ES modules. The debugger shows the
-same source you wrote.
-
-The kernel is intentionally small: top-level `src/*.js` stays under a 600-line
-budget, enforced in CI. Today it is 564 lines across nine files. On top sits
-one vendored file, [Idiomorph](https://github.com/bigskysoftware/idiomorph)
-v0.8.0 for DOM morphing: 1,471 lines, pinned, outside the budget.
+auril.js is a no-build frontend kernel for personal apps. See it run, and read
+its source next to it, at **[nogo.github.io/auril](https://nogo.github.io/auril/)**.
 
 ## Why
 
-Every small personal app (a pantry tracker, a local dashboard, a quick CRUD
-tool) hits the same wall. Plain vanilla JS gets messy once you need shared
-state, routing, and DOM updates that keep input focus. A mainstream framework
-brings a bundler, `node_modules`, a build step, and a dependency tree that
-breaks the next time you open the repo in six months.
+**The browser grew up. Your stack can shrink.**
 
-Personal apps rarely need a framework stack. They need a few boring pieces:
+Every small app hits the same wall. A pantry tracker, a local dashboard, a
+quick CRUD tool: each one needs shared state, a router, and updates that leave
+your cursor where it was. Plain JavaScript gets messy fast. A framework cleans
+it up, and hands you a bundler, a build step and a `node_modules` folder in
+return. Six months later, the repo no longer builds.
 
-- safe HTML string composition
-- non-destructive DOM updates
-- custom elements with lifecycle cleanup
-- one shared store
-- a small Navigation API router
-- a WebSocket that reconnects itself
-- event delegation
-- debug logging when requested
+That trade made sense ten years ago. It no longer does. Today the browser
+routes, with the Navigation API. It runs components, as custom elements. It
+moves a node without losing its state, with `moveBefore()`. It tells every tab
+when storage changes. What is left is glue.
 
-auril.js provides those pieces and stops there. Everything app-specific stays
-in the app.
+auril.js is that glue, and then it stops. Nine small files. No install, no
+compiler, no lockfile. The code you write is the code the browser runs, so when
+something breaks, you open the file and read it.
 
-## Principles
+- **Read it.** Every line that runs is plain source: the kernel, and the morph
+  engine beside it. Nothing is minified. Nothing is generated.
+- **Run it.** Any static server will do. No npm, no bundler, no build step
+  between your editor and the browser.
+- **Keep it.** You copy auril into your app and pin it. It changes when you
+  decide, by a diff you can read. No toolchain rots underneath it.
 
-- **No build step.** The files in `src/` are the files that run.
-- **Platform first.** Prefer HTML, CSS, custom elements, forms, `<dialog>`,
-  `popover`, `:has()`, View Transitions, and browser validation before adding
-  JavaScript.
-- **One store, light DOM, morphed strings.** Components read shared state,
-  render HTML strings, and morph their own light DOM.
-- **Vendored, pinned, never published.** Apps copy the kernel deliberately.
-  No registry, no auto-update.
-- **Source-only.** auril.js does not ship a minified artifact. If an app needs
-  minification, that app owns the build step; the kernel stays readable source.
-- **Small by rule.** Kernel code has a hard 600-line budget for top-level
-  `src/*.js`.
+### Your AI reads it too
 
-See [FRAMEWORK.md](./FRAMEWORK.md) for the full contract,
-[PERFORMANCE.md](./PERFORMANCE.md) for what the model measurably costs (and
-which changes the numbers rule in or out), and
-[ALTERNATIVES.md](./ALTERNATIVES.md) for the researched landscape of
-alternative tiny-kernel approaches (why string+morph, and when to revisit).
+[FRAMEWORK.md](./FRAMEWORK.md) is the whole contract, in under 5,000 words. Put
+it in a prompt next to your app, and the model knows every rule auril has. The
+contract, the kernel and Idiomorph together are about 105 KB of plain text: a
+small slice of a modern context window. The APIs follow lit-html and Redux, so
+the model starts from what it already knows. Every app from `new-app.sh` gets
+an `AGENTS.md` that tells its coding agent where the contract is.
+
+### Six rules keep it small
+
+Every personal framework dies the same way. It grows into the bloat it was
+built to escape. These rules are as much the framework as the code is.
+
+1. **Two-app rule.** Nothing enters the kernel until at least two apps need it
+   *today*. Not hypothetically.
+2. **A hard ceiling.** CI fails the build when the kernel outgrows its budget.
+   To add a line, delete one first.
+3. **Platform first.** `<dialog>`, `popover`, `:has()`, form validation, View
+   Transitions: reach for those before writing JavaScript.
+4. **Near-frozen.** Bug fixes always welcome. For features, the default answer
+   is no.
+5. **Source-only.** No minified artifact ships. If an app needs minification,
+   that app owns the build step.
+6. **The docs are the contract.** Every kernel change updates
+   [FRAMEWORK.md](./FRAMEWORK.md) in the same commit. Undocumented behaviour is
+   not part of the framework.
+
+[PERFORMANCE.md](./PERFORMANCE.md) records what the model measurably costs.
+[ALTERNATIVES.md](./ALTERNATIVES.md) records the alternative tiny kernels and
+why string plus morph won.
 
 ## Quick Start
 
@@ -67,7 +76,8 @@ bun serve.js
 Then open:
 
 ```text
-http://localhost:8000/examples/    demo gallery — todos, counter, async, router, animation, dbmonster
+http://localhost:8000/            the project site, running auril on itself
+http://localhost:8000/examples/    demo gallery: todos, counter, async, router, animation, a2ui, dbmonster
 ```
 
 Enable debug logging with:
@@ -82,26 +92,35 @@ cannot develop a `Router` app.
 
 ## Example
 
+The smallest complete app, `examples/counter/app.js`. The site's hero runs this
+file; `test/site.test.js` keeps this copy equal to it.
+
 ```js
-import { html, AurilElement, Store } from './auril/index.js';
+// The smallest possible auril app: one store, one component, ~30 lines.
+import { html, AurilElement, Store } from '../../src/index.js';
 
-const store = new Store(
-  { count: 0 },
-  { persist: ['count'], key: 'counter-store' },
-);
-
+const store = new Store({ count: 0 }, { persist: ['count'], key: 'auril-example-counter' });
 AurilElement.store = store;
 
 class CounterApp extends AurilElement {
   onConnect() {
-    this.watch();
-    this.on(this, 'click', () => {
-      store.set((s) => ({ count: s.count + 1 }));
+    this.watch(); // re-render on any store change
+    this.delegate('click', '[data-step]', (_, el) => {
+      const step = Number(el.getAttribute('data-step'));
+      store.set((s) => ({ count: s.count + step }));
     });
+    this.delegate('click', '.reset', () => store.set({ count: 0 }));
   }
 
   render() {
-    return html`<button>Count: ${store.state.count}</button>`;
+    const { count } = store.state;
+    return html`
+      <button data-step="-1" aria-label="Decrement">−</button>
+      <output>${count}</output>
+      <button data-step="1" aria-label="Increment">+</button>
+      <button class="reset" ${count === 0 ? 'disabled' : ''}>Reset</button>
+      <p>Persisted to localStorage — reload the page, the count survives.
+         Open a second tab: the store syncs across tabs.</p>`;
   }
 }
 
@@ -345,9 +364,8 @@ dependency bump.
 
 ## The Kit
 
-When two apps carry the same UI code, it moves to `kit/`, not into the kernel.
-The kit does not count against the 600-line budget, the kernel never imports
-it, and an app copies only the parts it uses.
+When two apps carry the same component, it moves to `kit/`, not into the
+kernel. The kernel never imports it. An app copies only the parts it uses.
 
 - `tokens.css`, `base.css`: the token contract and house styles. Every rule
   sits in `:where()`, so one app class overrides it.
@@ -364,6 +382,44 @@ it, and an app copies only the parts it uses.
 
 See [kit/KIT.md](./kit/KIT.md) for the components and
 [kit/UI.md](./kit/UI.md) for the UI standard.
+
+## What It Costs
+
+Morphing is not free. Measured in Chrome under a 4× CPU throttle, a mid-range
+phone:
+
+- Morphing costs 5–7× `innerHTML`. The multiplier buys node identity and
+  focus, which `innerHTML` cannot keep at any speed.
+- The cost follows tree size, not change size: changing one row costs 84–97 %
+  of changing every row.
+- So keep a component under ~250 nodes. Split a larger view into several
+  components, each with a scoped `watch(selector, cb)`.
+
+The numbers, the method and the assumptions that turned out wrong are in
+[PERFORMANCE.md](./PERFORMANCE.md).
+
+## When auril.js Is The Wrong Tool
+
+Every tool has an edge. Here is where this one ends.
+
+- **You need old browsers.** `Router` requires the Navigation API and
+  `URLPattern`: Baseline newly available 2026 (Chrome 102+, Firefox 147+,
+  Safari 26.2+), with no fallback.
+- **You need server rendering.** auril renders in the browser. There is no SSR,
+  and none is planned.
+- **You reorder large lists of components in Safari.** Safari has no
+  `moveBefore()`, so a reorder there remounts the components it moves.
+- **Your views cannot be split under ~250 nodes.** Morphing walks the whole
+  tree on every update. A 1,000-node component pays ~30 ms per update under
+  throttle.
+- **You are a team that needs an ecosystem.** No plugins, no devtools
+  extension, no Stack Overflow answers. In return, you can read all of it
+  yourself.
+- **You want semver and a registry.** Vendoring is the distribution model, on
+  purpose.
+- **You want a framework that grows with you.** This one is near-frozen by
+  design. If your app outgrows it, the exit is the entry in reverse: plain ES
+  modules on web standards. You leave with your code intact.
 
 ## Development
 
@@ -397,7 +453,7 @@ bun bench/run.js --throttle=1     # unthrottled
 See the Benchmarks section of [FRAMEWORK.md](./FRAMEWORK.md) for the committed
 baseline and what it implies for component size.
 
-Check the kernel line budget:
+Check the kernel against its line budget (the number is in FRAMEWORK.md):
 
 ```sh
 wc -l src/*.js
@@ -417,7 +473,7 @@ src/
   dev.js         opt-in debug logging
   index.js       public exports
   vendor/        pinned third-party code
-kit/             shared UI parts outside the budget (KIT.md, UI.md)
+kit/             shared UI parts, outside the kernel (KIT.md, UI.md)
 starter/         app shell that new-app.sh copies
 examples/        demo gallery (todos, counter, async, router, animation, a2ui, dbmonster); examples/todos/ is the canonical usage reference
 test/            bun tests (happy-dom)
@@ -431,16 +487,6 @@ new-app.sh       start a new app from the starter, with an AGENTS.md for coding 
 serve.js         static dev server (live reload, SPA fallback)
 index.html       project site; site.js shows its own source with auril
 ```
-
-## Guardrail For Changes
-
-Do not add to the kernel because something might be useful later. A feature
-belongs in `src/` only when it is needed by at least two apps today, awkward to
-do with the platform alone, understandable in one reading, and small enough to
-fit the line budget.
-
-Every kernel change must update [FRAMEWORK.md](./FRAMEWORK.md). Undocumented
-behavior is not part of the framework.
 
 ## License
 
