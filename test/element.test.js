@@ -160,6 +160,20 @@ test('a parent update leaves the rendered content of a nested component alone', 
   parent.remove();
 });
 
+test('a moveBefore() reorder keeps a component connected', () => {
+  // The browser fires disconnect + connect on moveBefore() unless the element
+  // defines connectedMoveCallback. happy-dom has no moveBefore(), so this pins
+  // the contract only; a real move needs a browser.
+  let connects = 0;
+  const el = create({ onConnect() { connects++; } });
+  document.body.append(el);
+  expect(typeof el.connectedMoveCallback).toBe('function');
+  el.connectedMoveCallback();
+  expect(connects).toBe(1);
+  expect(el.signal.aborted).toBe(false);
+  el.remove();
+});
+
 test('update() relabels a focused submit input — its value is a label, not typing', () => {
   const el = create({ label: 'Save', render() { return `<input type="submit" class="s" value="${this.label}">`; } });
   document.body.append(el);

@@ -35,6 +35,9 @@ export class AurilElement extends HTMLElement {
     dev.log('connect', this.localName);
   }
 
+  /** Defined, so a moveBefore() reorder keeps the element connected: no abort, no onConnect, no re-render. */
+  connectedMoveCallback() {}
+
   disconnectedCallback() {
     this._ac?.abort();
     /** @type {AurilElement & Hooks} */ (this).onDisconnect?.();

@@ -148,6 +148,11 @@ customElements.define('monthly-list', MonthlyList);
   nested node is skipped whole, attributes included — so give it an `id` and
   attributes that name *what* it shows (`<task-card id="card-7" task-id="7">`),
   and a different item gets a different node.
+- **A reorder is not a remount.** `AurilElement` defines an empty
+  `connectedMoveCallback`, so a `moveBefore()` move keeps the element connected:
+  no abort, no `onConnect()`, no re-render. Without it the browser fires
+  disconnect + connect on every move. Where `moveBefore()` is missing (Safari),
+  Idiomorph falls back to `insertBefore`, and a move is a remount again.
 - Work after the render (focus, measuring, CSSOM styles): override `update()`
   and call `super.update()` first. It runs even when the morph was skipped.
 
@@ -434,8 +439,16 @@ kernel piece and the local-state convention in ~180 lines.
   re-appending the export, then re-checking `src/vendor/idiomorph.d.ts` (see
   DX below) against the file's own typedefs. It uses `Element.moveBefore()` where available
   (Chrome 133+ and Firefox; not Safari as of 2026-11), falling back to `insertBefore` — so list reorders preserve
-  iframe content, running animations, and focus, and do not fire
-  disconnect/reconnect on nested custom elements.
+  iframe content and focus, and, with `AurilElement`'s `connectedMoveCallback`,
+  do not remount nested components. A reorder can restart a running CSS
+  animation: Idiomorph parks some moved nodes in a pantry outside the list, and
+  in Chrome a `moveBefore()` into another parent restarts CSS animations; only
+  a move within the same parent keeps them
+  ([idiomorph#166](https://github.com/bigskysoftware/idiomorph/issues/166)).
+  Also open upstream: shadow-root focus
+  ([#167](https://github.com/bigskysoftware/idiomorph/issues/167), worked
+  around in `morph()`) and a form field named `tagName`
+  ([#168](https://github.com/bigskysoftware/idiomorph/issues/168)).
 - **Kernel, 2026-08**: `Router` handlers take `(params, url)` and the intercept
   handler awaits the View Transition; the initial resolve no longer transitions;
   `start()` throws on a second call. `AurilElement` reports render failures via
@@ -476,6 +489,14 @@ kernel piece and the local-state convention in ~180 lines.
   `{ viewTransitions: false }` when re-vendoring. Kernel: 496/600 lines.
 - **Kernel, 2026-11**: new `socket()`. Five apps hand-rolled a reconnecting
   WebSocket, one with `ws://` hardcoded. Kernel: 551/600 lines.
+- **Kernel, 2026-11 (fix)**: two morph bugs found by a Chrome stress run.
+  A reorder disconnected and reconnected every moved `AurilElement`: listeners
+  aborted, `onConnect()` ran again (reversing 10 rows: 18 remounts, now 0).
+  `AurilElement` now defines an empty `connectedMoveCallback`. And `morph()`
+  overwrote the value being typed into inside a shadow root, because it and
+  Idiomorph look at `document.activeElement`, which is the host there; it now
+  reads the target's own root. `test/morph.test.js` is new.
+  Kernel: 563/600 lines.
 - **Idiomorph, 2026-11**: v0.7.4 → v0.8.0. Fixes a throw on a focused
   checkbox: in the todos example, a toggle followed by an edit dropped a render
   ("render failed in <todo-app>"). New: a console warning for duplicate ids.
