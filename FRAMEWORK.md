@@ -200,8 +200,8 @@ synchronous notification guarantees.
 ### router.js — `Router`
 
 Client-side router built on the **Navigation API** and **URLPattern**
-(`:param` and `*` syntax) — both Baseline newly available 2026 (Chrome 102+,
-Firefox 147+, Safari 26.2+); no fallback. View Transitions are app code: a
+(`:param` and `*` syntax): Navigation API Baseline newly available 2026-01
+(Chrome 102+, Firefox 147+, Safari 26.2+), `URLPattern` 2025-09; no fallback. View Transitions are app code: a
 handler opts in by returning one's `updateCallbackDone`.
 
 ```js

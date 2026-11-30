@@ -741,7 +741,7 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         <p class="muted">Every tool has an edge. Here is where this one ends.</p>
       </div>
       <ul class="checks plain" style="max-width:44rem">
-        <li><strong>You need old browsers.</strong> <code>Router</code> requires the Navigation API and <code>URLPattern</code> — Baseline newly available 2026 (Chrome 102+, Firefox 147+, Safari 26.2+), with no fallback.</li>
+        <li><strong>You need old browsers.</strong> <code>Router</code> requires the Navigation API (Baseline 2026: Chrome 102+, Firefox 147+, Safari 26.2+) and <code>URLPattern</code> (Baseline 2025), with no fallback.</li>
         <li><strong>You need server rendering.</strong> auril renders in the browser. There is no SSR, and none is planned.</li>
         <li><strong>You reorder large lists of components in Safari.</strong> Safari has no <code>moveBefore()</code>, so a reorder there remounts the components it moves.</li>
         <li><strong>Your views cannot be split under ~250 nodes.</strong> Morphing walks the whole tree on every update. A 1,000-node component pays ~30 ms per update under throttle.</li>

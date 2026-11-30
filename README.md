@@ -267,8 +267,8 @@ fire on each event because `JSON.parse` hands back fresh references.
 
 ### `Router`
 
-`Router` is a small client-side router built on the Navigation API and
-`URLPattern` (Baseline newly available 2026).
+`Router` is a small client-side router built on the Navigation API (Baseline
+newly available 2026-01) and `URLPattern` (Baseline newly available 2025-09).
 
 ```js
 const router = new Router()
@@ -402,9 +402,9 @@ The numbers, the method and the assumptions that turned out wrong are in
 
 Every tool has an edge. Here is where this one ends.
 
-- **You need old browsers.** `Router` requires the Navigation API and
-  `URLPattern`: Baseline newly available 2026 (Chrome 102+, Firefox 147+,
-  Safari 26.2+), with no fallback.
+- **You need old browsers.** `Router` requires the Navigation API (Baseline
+  2026: Chrome 102+, Firefox 147+, Safari 26.2+) and `URLPattern` (Baseline
+  2025), with no fallback.
 - **You need server rendering.** auril renders in the browser. There is no SSR,
   and none is planned.
 - **You reorder large lists of components in Safari.** Safari has no
