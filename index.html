@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>auril.js — no-build frontend kernel for personal apps</title>
-<meta name="description" content="A 551-line frontend kernel for small web apps: escaped HTML templates, DOM morphing, custom elements, one store, a router, a socket. No npm, no bundler, no JSX.">
+<meta name="description" content="View source is back. auril.js is a no-build frontend kernel for personal apps: every file your app runs is the file in your repo. No npm, no bundler, no JSX.">
 <link rel="canonical" href="https://nogo.github.io/auril/">
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="auril.js">
 <meta property="og:url" content="https://nogo.github.io/auril/">
 <meta property="og:title" content="auril.js — no-build frontend kernel for personal apps">
-<meta property="og:description" content="551 of a 600-line budget. Small by rule, not by accident. No npm, no bundler, no JSX, no virtual DOM.">
+<meta property="og:description" content="View source is back. Every file your app runs is the file in your repo. No build, no bundler, no node_modules. The browser does the rest.">
 <meta property="og:image" content="https://nogo.github.io/auril/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="auril.js — a no-build frontend kernel for personal apps. 551 lines, zero dependencies, zero build steps.">
+<meta property="og:image:alt" content="auril.js — View source is back. Read it. Run it. Keep it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="auril.js — no-build frontend kernel for personal apps">
-<meta name="twitter:description" content="551 of a 600-line budget. Small by rule, not by accident.">
+<meta name="twitter:description" content="View source is back. Every file your app runs is the file in your repo. No build, no bundler, no node_modules. The browser does the rest.">
 <meta name="twitter:image" content="https://nogo.github.io/auril/og.png">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%239a5313'/><text x='16' y='23' font-family='system-ui' font-size='20' font-weight='300' fill='%23fff' text-anchor='middle'>a</text></svg>">
@@ -31,7 +31,7 @@
   "@type": "SoftwareSourceCode",
   "name": "auril.js",
   "alternateName": "auril",
-  "description": "A no-build frontend kernel for personal apps: escaped HTML templates, DOM morphing, custom elements, one store, a Navigation API router and a reconnecting WebSocket in 551 lines of plain ES modules.",
+  "description": "A no-build frontend kernel for personal apps: escaped HTML templates, DOM morphing, custom elements, one store, a Navigation API router and a reconnecting WebSocket, as plain ES modules the browser runs unchanged.",
   "url": "https://nogo.github.io/auril/",
   "codeRepository": "https://github.com/nogo/auril",
   "programmingLanguage": "JavaScript",
@@ -118,12 +118,13 @@ h2, h3 { text-wrap: balance; }
 .hero { display: grid; gap: 2.5rem; padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem); }
 @media (min-width: 64rem) { .hero { grid-template-columns: 1.05fr 1fr; gap: 4rem; align-items: center; } }
 
+.brand { font-family: var(--mono); font-size: .875rem; color: var(--muted); margin: 0 0 1.4rem; letter-spacing: .02em; }
+.brand .dot { color: var(--gold); }
 .hero h1 {
-  font-size: clamp(3.4rem, 11vw, 6.5rem);
-  font-weight: 200; letter-spacing: -.05em; line-height: .92;
-  margin: 0 0 1.2rem;
+  font-size: clamp(2.9rem, 8vw, 5.4rem);
+  font-weight: 200; letter-spacing: -.045em; line-height: .98;
+  margin: 0 0 1.3rem;
 }
-.hero h1 .dot { color: var(--gold); }
 .tagline { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 300; line-height: 1.3; margin: 0 0 1.3rem; max-width: 24ch; }
 .hero .sub { margin: 0 0 1.8rem; color: var(--muted); font-size: .9375rem; max-width: 42ch; }
 .hero .sub strong { color: var(--ink); font-weight: 500; }
@@ -145,33 +146,38 @@ h2, h3 { text-wrap: balance; }
 .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--bg); }
 .btn.primary:hover { color: var(--bg); filter: brightness(1.08); }
 
-/* ------------------------------------------------------- the budget meter */
-.meter { margin: 0; }
-.meter-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  font-family: var(--mono); font-size: .75rem; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: .9rem;
+/* --------------------------------------------- live demo + its own source */
+.live { margin: 0; min-width: 0; border: 1px solid var(--rule); border-radius: .4rem; overflow: hidden; background: var(--code-bg); }
+.live figcaption {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: .5rem .9rem; border-bottom: 1px solid var(--rule-soft); background: var(--panel);
+  font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
-.meter-figure { display: flex; align-items: baseline; gap: .5rem; margin-bottom: 1rem; }
-.meter-figure b { font-size: 3.4rem; font-weight: 200; letter-spacing: -.04em; line-height: 1; font-family: var(--mono); }
-.meter-figure span { font-size: .9375rem; color: var(--muted); }
+.live figcaption b { color: var(--ink); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.live-run { padding: 1rem .9rem; border-bottom: 1px solid var(--rule-soft); background: var(--panel); }
+.live source-view { display: block; }
+.live source-view pre { max-height: 24rem; overflow: auto; }
+.live .check { margin: 0; padding: .5rem .9rem; border-top: 1px solid var(--rule-soft); font-family: var(--mono); font-size: .75rem; color: var(--gold); }
+.live .check.differs { color: var(--muted); }
+counter-app { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+counter-app button {
+  font: inherit; font-size: 1.15rem; min-width: 2.3rem; height: 2.3rem; padding: 0 .7rem; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: .3rem; background: none; color: inherit;
+}
+counter-app button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+counter-app button:disabled { opacity: .35; cursor: default; }
+counter-app .reset { font-size: .875rem; }
+counter-app output { font-family: var(--mono); font-size: 1.6rem; min-width: 2.6rem; text-align: center; }
+counter-app p { width: 100%; margin: .2rem 0 0; font-size: .8125rem; color: var(--muted); line-height: 1.45; }
 
-.meter-bar { display: flex; gap: 2px; height: 2.6rem; }
-.meter-bar span { flex: var(--n); background: var(--gold); border-radius: 1px; }
-.meter-bar .headroom {
-  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--rule) 4px 5px);
-  border: 1px solid var(--rule); border-radius: 1px;
-}
-.meter-ticks {
-  height: 7px; margin-top: 3px;
-  background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(100% / 6));
-}
-.meter-scale {
-  display: flex; justify-content: space-between;
-  font-family: var(--mono); font-size: .6875rem; color: var(--muted);
-  letter-spacing: .06em; margin-top: .3rem;
-}
-.meter-note { font-size: .8125rem; color: var(--muted); margin: 1.1rem 0 0; line-height: 1.5; max-width: 34rem; }
+/* ------------------------------------------------------------ proof strip */
+.proof { display: grid; gap: 1.2rem 3rem; padding: 0 0 clamp(2.5rem, 6vw, 4rem); }
+.proof > * { min-width: 0; }
+@media (min-width: 64rem) { .proof { grid-template-columns: 1fr 1.4fr; align-items: start; } }
+.proof p { margin: 0; font-size: .9375rem; color: var(--muted); max-width: 34rem; }
+.proof p strong { color: var(--ink); font-weight: 600; }
+.jobs td:first-child { color: var(--ink); }
+.jobs td, .jobs th { font-size: .875rem; }
 
 /* --------------------------------------------------------------- sections */
 section { border-top: 1px solid var(--rule-soft); }
@@ -181,6 +187,7 @@ section { border-top: 1px solid var(--rule-soft); }
   .sec-head { position: sticky; top: 2.5rem; align-self: start; }
 }
 .sec-head { display: flex; gap: .8rem; align-items: baseline; }
+.sec-body { min-width: 0; }
 @media (min-width: 64rem) { .sec-head { display: block; } }
 .sec-num {
   font-family: var(--mono); font-size: 2.4rem; font-weight: 200; line-height: 1;
@@ -246,10 +253,11 @@ p code, li code, td code, dd code { background: var(--code-bg); padding: .1em .3
 .files .bar { grid-area: bar; height: .45rem; background: var(--rule-soft); border-radius: 1px; }
 .files .bar::before {
   content: ""; display: block; height: 100%; border-radius: 1px;
-  width: calc(var(--n) / 151 * 100%); background: var(--gold);
+  width: calc(var(--n) / 156 * 100%); background: var(--gold);
 }
+.files .total span:last-child { white-space: nowrap; }
 .files .total {
-  display: flex; justify-content: space-between; border-bottom: 0; padding-top: .9rem;
+  display: flex; justify-content: space-between; gap: 1rem; border-bottom: 0; padding-top: .9rem;
   font-family: var(--mono); font-size: .8125rem; color: var(--muted);
 }
 @media (max-width: 30rem) {
@@ -289,6 +297,15 @@ p code, li code, td code, dd code { background: var(--code-bg); padding: .1em .3
 .demos .tag { font-family: var(--mono); font-size: .6875rem; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
 .demos small { color: var(--muted); font-size: .8125rem; line-height: 1.5; display: block; margin-top: .3rem; }
 
+/* ------------------------------------------------------------------ triad */
+.triad { list-style: none; margin: 2rem 0 2.4rem; padding: 0; display: grid; gap: 1.4rem 2rem; }
+@media (min-width: 46rem) { .triad { grid-template-columns: repeat(3, 1fr); } }
+.triad li { border-top: 2px solid var(--gold); padding-top: .9rem; font-size: .9375rem; color: var(--muted); line-height: 1.55; }
+.triad strong { display: block; font-size: 1.6rem; font-weight: 300; letter-spacing: -.02em; color: var(--ink); margin-bottom: .35rem; }
+
+.ai { max-width: 44rem; margin: 0 0 2.2rem; border-left: 3px solid var(--gold); }
+.ai p { font-size: .9375rem; }
+
 /* ------------------------------------------------------------------ rules */
 .checks { list-style: none; padding: 0; margin: 0; }
 .checks li { padding: .6rem 0 .6rem 2.2rem; border-bottom: 1px solid var(--rule-soft); position: relative; font-size: .9375rem; }
@@ -323,13 +340,11 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
   <div class="hero">
     <div>
-      <h1>auril<span class="dot">.js</span></h1>
-      <p class="tagline">A no-build frontend kernel for personal apps.</p>
-      <p class="sub">
-        Escaped HTML templates, DOM morphing, custom elements, one store and a
-        Navigation API router. <strong>No npm, no bundler, no transpilation, no
-        JSX, no virtual DOM.</strong> The files in <code>src/</code> are the
-        files that run.
+      <p class="brand">auril<span class="dot">.js</span> — a no-build frontend kernel for personal apps</p>
+      <h1>View source is back.</h1>
+      <p class="tagline">
+        Every file your app runs is the file in your repo. No build, no bundler,
+        no <code>node_modules</code>. The browser does the rest.
       </p>
       <ul class="pillars">
         <li>No build step</li>
@@ -337,83 +352,114 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         <li>Measured, not claimed</li>
       </ul>
       <p class="cta">
-        <a class="btn primary" href="examples/">Run the examples →</a>
+        <a class="btn primary" href="examples/todos/">Try the todo app →</a>
+        <a class="btn" href="examples/">All seven demos</a>
         <a class="btn" href="https://github.com/nogo/auril">Source on GitHub</a>
       </p>
     </div>
 
-    <figure class="meter">
-      <figcaption class="meter-head">
-        <span>Kernel size</span>
-        <span>enforced in CI</span>
-      </figcaption>
-      <p class="meter-figure"><b>551</b> <span>of a 600-line budget</span></p>
-      <div class="meter-bar" role="img" aria-label="551 of 600 lines used across nine files, leaving 49 lines of headroom">
-        <span style="--n:153" title="element.js — 153 lines"></span>
-        <span style="--n:145; opacity:0.92" title="store.js — 145 lines"></span>
-        <span style="--n:87; opacity:0.84" title="router.js — 87 lines"></span>
-        <span style="--n:54; opacity:0.76" title="socket.js — 54 lines"></span>
-        <span style="--n:50; opacity:0.68" title="html.js — 50 lines"></span>
-        <span style="--n:26; opacity:0.6" title="morph.js — 26 lines"></span>
-        <span style="--n:18; opacity:0.52" title="delegate.js — 18 lines"></span>
-        <span style="--n:10; opacity:0.44" title="dev.js — 10 lines"></span>
-        <span style="--n:8; opacity:0.36" title="index.js — 8 lines"></span>
-        <span class="headroom" style="--n:49" title="49 lines of remaining headroom"></span>
-      </div>
-      <div class="meter-ticks" aria-hidden="true"></div>
-      <div class="meter-scale" aria-hidden="true"><span>0</span><span>600 lines</span></div>
-      <p class="meter-note">
-        Nine files, and the hatched remainder is all the room left. To cross
-        the budget, something has to be deleted first — the check runs on every
-        push, so the number cannot drift.
-      </p>
+    <figure class="live">
+      <figcaption><b>examples/counter/app.js</b><a href="https://github.com/nogo/auril/blob/main/examples/counter/app.js">Read on GitHub ↗</a></figcaption>
+      <div class="live-run"><counter-app>
+        <button data-step="-1" aria-label="Decrement">−</button>
+        <output>0</output>
+        <button data-step="1" aria-label="Increment">+</button>
+        <button class="reset" disabled>Reset</button>
+        <p>Persisted to localStorage — reload the page, the count survives.
+           Open a second tab: the store syncs across tabs.</p>
+      </counter-app></div>
+      <source-view src="examples/counter/app.js"><pre><code><span class="l">// The smallest possible auril app: one store, one component, ~30 lines.</span><span class="l">import { html, AurilElement, Store } from '../../src/index.js';</span><span class="l"></span><span class="l">const store = new Store({ count: 0 }, { persist: ['count'], key: 'auril-example-counter' });</span><span class="l">AurilElement.store = store;</span><span class="l"></span><span class="l">class CounterApp extends AurilElement {</span><span class="l">  onConnect() {</span><span class="l">    this.watch(); // re-render on any store change</span><span class="l">    this.delegate('click', '[data-step]', (_, el) =&gt; {</span><span class="l">      const step = Number(el.getAttribute('data-step'));</span><span class="l">      store.set((s) =&gt; ({ count: s.count + step }));</span><span class="l">    });</span><span class="l">    this.delegate('click', '.reset', () =&gt; store.set({ count: 0 }));</span><span class="l">  }</span><span class="l"></span><span class="l">  render() {</span><span class="l">    const { count } = store.state;</span><span class="l">    return html`</span><span class="l">      &lt;button data-step="-1" aria-label="Decrement"&gt;−&lt;/button&gt;</span><span class="l">      &lt;output&gt;${count}&lt;/output&gt;</span><span class="l">      &lt;button data-step="1" aria-label="Increment"&gt;+&lt;/button&gt;</span><span class="l">      &lt;button class="reset" ${count === 0 ? 'disabled' : ''}&gt;Reset&lt;/button&gt;</span><span class="l">      &lt;p&gt;Persisted to localStorage — reload the page, the count survives.</span><span class="l">         Open a second tab: the store syncs across tabs.&lt;/p&gt;`;</span><span class="l">  }</span><span class="l">}</span><span class="l"></span><span class="l">customElements.define('counter-app', CounterApp);</span></code></pre></source-view>
     </figure>
+  </div>
+
+  <div class="proof">
+    <p>
+      <strong>0 bytes transformed.</strong> The counter above runs
+      <code>examples/counter/app.js</code>, and the code under it is that same
+      file, fetched from the same URL. Every file named on this page links to
+      its source on GitHub: compare them byte for byte.
+    </p>
+    <div class="scroll-x">
+      <table class="table jobs">
+        <thead><tr><th>Job</th><th>The browser does it with</th><th>auril calls it in</th></tr></thead>
+        <tbody>
+          <tr><td>Routing</td><td>Navigation API, <code>URLPattern</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/router.js"><code>router.js</code></a></td></tr>
+          <tr><td>Persistence, tab sync</td><td><code>localStorage</code>, <code>storage</code> event</td><td><a href="https://github.com/nogo/auril/blob/main/src/store.js"><code>store.js</code></a></td></tr>
+          <tr><td>Components</td><td>Custom elements, <code>connectedMoveCallback</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/element.js"><code>element.js</code></a></td></tr>
+          <tr><td>Listener cleanup</td><td><code>AbortController</code>, <code>AbortSignal.any</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/element.js"><code>element.js</code></a></td></tr>
+          <tr><td>Live connection</td><td><code>WebSocket</code>, <code>online</code>, <code>visibilitychange</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/socket.js"><code>socket.js</code></a></td></tr>
+          <tr><td>Batching</td><td><code>queueMicrotask</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/store.js"><code>store.js</code></a></td></tr>
+          <tr><td>Error reporting</td><td><code>reportError</code></td><td><a href="https://github.com/nogo/auril/blob/main/src/element.js"><code>element.js</code></a></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <main>
-<section id="app">
+<section id="why">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">01</p><p class="sec-label">A complete app</p></div>
+    <div class="sec-head"><p class="sec-num">01</p><p class="sec-label">Why</p></div>
     <div class="sec-body">
-      <h2>A whole app in two files, no build step</h2>
-      <div class="prose" style="margin-bottom:1.6rem">
-        <p class="muted">
-          No config, no entry-point ceremony, no compiler. One HTML page and one
-          ES module, served exactly as written.
+      <h2>The browser grew up. Your stack can shrink.</h2>
+      <div class="prose">
+        <p>
+          Every small app hits the same wall. A pantry tracker, a local
+          dashboard, a quick CRUD tool: each one needs shared state, a router,
+          and updates that leave your cursor where it was. Plain JavaScript gets
+          messy fast. A framework cleans it up, and hands you a bundler, a build
+          step and a <code>node_modules</code> folder in return. Six months
+          later, the repo no longer builds.
+        </p>
+        <p>
+          That trade made sense ten years ago. It no longer does. Today the
+          browser routes, with the Navigation API. It runs components, as custom
+          elements. It moves a node without losing its state, with
+          <code>moveBefore()</code>. It tells every tab when storage changes.
+          What is left is glue.
+        </p>
+        <p>
+          auril.js is that glue, and then it stops. Nine small files. No
+          install, no compiler, no lockfile. The code you write is the code the
+          browser runs, so when something breaks, you open the file and read it.
         </p>
       </div>
 
-      <div class="split">
-        <div>
-          <figure class="code">
-            <figcaption><b>app.js</b><span>plain ES module</span></figcaption>
-            <pre><code class="js"><span class="l"><span class="tok-key">import</span> { html, AurilElement, Store } <span class="tok-key">from</span> <span class="tok-str">'./auril/index.js'</span>;</span><span class="l"></span><span class="l"><span class="tok-key">const</span> store = <span class="tok-key">new</span> Store({ count: 0 }, { persist: [<span class="tok-str">'count'</span>] });</span><span class="l">AurilElement.store = store;</span><span class="l"></span><span class="l"><span class="tok-key">class</span> CounterApp <span class="tok-key">extends</span> AurilElement {</span><span class="l">  onConnect() {</span><span class="l">    this.watch(); <span class="tok-com">// re-render on any store change</span></span><span class="l">    this.delegate(<span class="tok-str">'click'</span>, <span class="tok-str">'[data-step]'</span>, (_, el) =&gt; {</span><span class="l">      <span class="tok-key">const</span> step = Number(el.getAttribute(<span class="tok-str">'data-step'</span>));</span><span class="l">      store.set((s) =&gt; ({ count: s.count + step }));</span><span class="l">    });</span><span class="l">  }</span><span class="l"></span><span class="l">  render() {</span><span class="l">    <span class="tok-key">return</span> html<span class="tok-str">`</span></span><span class="l"><span class="tok-str">      &lt;button data-step="-1" aria-label="Decrement"&gt;−&lt;/button&gt;</span></span><span class="l"><span class="tok-str">      &lt;output&gt;${store.state.count}&lt;/output&gt;</span></span><span class="l"><span class="tok-str">      &lt;button data-step="1" aria-label="Increment"&gt;+&lt;/button&gt;`</span>;</span><span class="l">  }</span><span class="l">}</span><span class="l"></span><span class="l">customElements.define(<span class="tok-str">'counter-app'</span>, CounterApp);</span></code></pre>
-          </figure>
-          <figure class="code">
-            <figcaption><b>index.html</b><span>the whole page</span></figcaption>
-            <pre class="plain"><code class="html"><span class="l">&lt;counter-app&gt;&lt;/counter-app&gt;</span><span class="l">&lt;script type="module" src="./app.js"&gt;&lt;/script&gt;</span></code></pre>
-          </figure>
-        </div>
+      <ul class="triad">
+        <li><strong>Read it.</strong> Every line that runs is plain source: the kernel, and the morph engine beside it. Nothing is minified. Nothing is generated.</li>
+        <li><strong>Run it.</strong> Any static server will do. No npm, no bundler, no build step between your editor and the browser.</li>
+        <li><strong>Keep it.</strong> You copy auril into your app and pin it. It changes when you decide, by a diff you can read. No toolchain rots underneath it.</li>
+      </ul>
 
-        <div class="card">
-          <h3>That is the entire program</h3>
-          <p>
-            The count persists to <code>localStorage</code> and syncs across
-            browser tabs, because <code>Store</code> listens for
-            <code>storage</code> events. Nothing else is required: no bundler
-            entry, no config file, no compile step, no <code>node_modules</code>.
-          </p>
-          <p>
-            What you read above is what the browser executes. Set a breakpoint
-            and the debugger shows this file — not a transpiled approximation of it.
-          </p>
-          <p>
-            <a class="go" href="examples/counter/">Run this counter →</a>
-            <a class="go" href="examples/todos/">See the full todo app →</a>
-          </p>
-        </div>
+      <div class="card ai">
+        <h3>Your AI reads it too.</h3>
+        <p>
+          <a href="https://github.com/nogo/auril/blob/main/FRAMEWORK.md"><code>FRAMEWORK.md</code></a> is the whole
+          contract, in under 5,000 words. Put it in a prompt next to your app,
+          and the model knows every rule auril has. The contract, the kernel and
+          Idiomorph together are about 105 KB of plain text: a small slice of a
+          modern context window. The APIs follow lit-html and Redux, so the model
+          starts from what it already knows. Every app from
+          <code>new-app.sh</code> gets an <code>AGENTS.md</code> that tells its
+          coding agent where the contract is.
+        </p>
       </div>
+
+      <div class="prose">
+        <h3>Six rules keep it small</h3>
+        <p class="muted">
+          Every personal framework dies the same way. It grows into the bloat it
+          was built to escape. These rules are as much the framework as the code is.
+        </p>
+      </div>
+      <ul class="checks" style="margin-top:1rem">
+        <li><strong>Two-app rule.</strong> Nothing enters the kernel until at least two apps need it <em>today</em>. Not hypothetically.</li>
+        <li><strong>A hard ceiling.</strong> CI fails the build when the kernel outgrows its budget. To add a line, delete one first.</li>
+        <li><strong>Platform first.</strong> <code>&lt;dialog&gt;</code>, <code>popover</code>, <code>:has()</code>, form validation, View Transitions — reach for those before writing JavaScript.</li>
+        <li><strong>Near-frozen.</strong> Bug fixes always welcome. For features, the default answer is no.</li>
+        <li><strong>Source-only.</strong> No minified artifact ships. If an app needs minification, that app owns the build step.</li>
+        <li><strong>The docs are the contract.</strong> Every kernel change updates <code>FRAMEWORK.md</code> in the same commit. Undocumented behaviour is not part of the framework.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -422,14 +468,13 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
   <div class="wrap sec">
     <div class="sec-head"><p class="sec-num">02</p><p class="sec-label">Examples</p></div>
     <div class="sec-body">
-      <h2>Seven live demos, each a few dozen lines</h2>
+      <h2>Seven apps. Open DevTools on any of them.</h2>
       <div class="prose">
         <p class="muted">
-          Every demo runs straight from source with no build step — open devtools
-          on any of them and you are looking at the whole app.
-          <strong>Start with the todo app</strong>: type in its search box and
-          watch the list re-render on every keystroke while your cursor,
-          selection and scroll position stay exactly where they were. That is
+          Each demo runs straight from its source. What DevTools shows you is
+          the whole app, exactly as written. <strong>Start with the todo
+          app.</strong> Type in its search box: the list re-renders on every
+          keystroke, and your cursor stays where it was. That is
           <code>morph()</code> doing its one job.
         </p>
       </div>
@@ -452,7 +497,7 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         <li><a href="examples/router/">
           <span class="tag">Navigation API</span>
           <strong>Router</strong>
-          <small>Routing with params, deep links, back/forward, and an opt-in view transition between views.</small>
+          <small>Routes with params, deep links and back/forward. The app wraps each change in a View Transition itself.</small>
         </a></li>
         <li><a href="examples/animation/">
           <span class="tag">View Transitions</span>
@@ -462,50 +507,13 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         <li><a href="examples/a2ui/">
           <span class="tag">Kit</span>
           <strong>A2UI</strong>
-          <small>An agent's UI sent as data and drawn by the kit's <code>&lt;a2ui-surface&gt;</code>: a booking form with checks, chips, tabs, a modal, and the action it sends back.</small>
+          <small>An AI agent sends a UI as JSON data, never as code. The kit's <code>&lt;a2ui-surface&gt;</code> draws it: a booking form with checks, chips, tabs, a modal, and the action it sends back.</small>
         </a></li>
         <li><a href="examples/dbmonster/">
           <span class="tag">Stress test</span>
           <strong>DBMonster</strong>
-          <small>The classic repaint benchmark, deliberately far over the 250-node ceiling. A measurement, not a pattern to copy.</small>
+          <small>The classic repaint benchmark, far over the 250-node rule on purpose. A measurement, not a pattern to copy.</small>
         </a></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="why">
-  <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">03</p><p class="sec-label">Why</p></div>
-    <div class="sec-body">
-      <h2>Personal apps rarely need a framework stack</h2>
-      <div class="prose">
-        <p>
-          They need a few boring pieces: safe HTML string composition,
-          non-destructive DOM updates, custom elements with lifecycle cleanup,
-          one shared store, a small router, event delegation, and debug logging
-          when you ask for it. auril.js is those pieces and then it stops.
-        </p>
-        <p>
-          Everything app-specific stays in the app. There is no registry and no
-          auto-update: you copy the kernel into your project, pin it, and upgrade
-          deliberately by diffing — like any dependency bump, except you can read
-          all of it in an afternoon.
-        </p>
-        <h3>The six rules that keep it small</h3>
-        <p class="muted">
-          Every personal framework dies the same way: by growing into the bloat
-          it was built to escape. These rules are as much the framework as the
-          code is.
-        </p>
-      </div>
-      <ul class="checks" style="margin-top:1rem">
-        <li><strong>Two-app rule.</strong> Nothing enters the kernel until at least two apps need it <em>today</em>. Not hypothetically.</li>
-        <li><strong>Hard budget: 600 lines</strong> across top-level <code>src/*.js</code>. To cross it, delete something first — CI fails the build otherwise.</li>
-        <li><strong>Platform first.</strong> <code>&lt;dialog&gt;</code>, <code>popover</code>, <code>:has()</code>, form validation, View Transitions — reach for those before writing JavaScript.</li>
-        <li><strong>Near-frozen.</strong> Bug fixes always welcome. For features, the default answer is no.</li>
-        <li><strong>Source-only.</strong> No minified artifact ships. If an app needs minification, that app owns the build step.</li>
-        <li><strong>The docs are the contract.</strong> Every kernel change updates <code>FRAMEWORK.md</code> in the same commit. Undocumented behaviour is not part of the framework.</li>
       </ul>
     </div>
   </div>
@@ -513,38 +521,45 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <section id="kernel">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">04</p><p class="sec-label">The kernel</p></div>
+    <div class="sec-head"><p class="sec-num">03</p><p class="sec-label">The kernel</p></div>
     <div class="sec-body">
-      <h2>Nine files, readable in one sitting</h2>
-      <div class="split" style="margin-top:1.4rem">
+      <h2>Nine files. Read them in one sitting.</h2>
+      <div class="prose" style="margin-bottom:1.4rem">
+        <p class="muted">
+          Each file does one job. Click a name and read it on GitHub. The bar
+          shows how long the read is.
+        </p>
+      </div>
+      <div class="split">
         <ol class="files">
-          <li style="--n:153"><span class="fn">element.js</span><span class="bar"></span><span class="what">AurilElement base class</span><span class="num">153</span></li>
-          <li style="--n:145"><span class="fn">store.js</span><span class="bar"></span><span class="what">observable store</span><span class="num">145</span></li>
-          <li style="--n:87"><span class="fn">router.js</span><span class="bar"></span><span class="what">Navigation API router</span><span class="num">87</span></li>
-          <li style="--n:54"><span class="fn">socket.js</span><span class="bar"></span><span class="what">reconnecting WebSocket</span><span class="num">54</span></li>
-          <li style="--n:50"><span class="fn">html.js</span><span class="bar"></span><span class="what">escaped template tag</span><span class="num">50</span></li>
-          <li style="--n:26"><span class="fn">morph.js</span><span class="bar"></span><span class="what">Idiomorph wrapper</span><span class="num">26</span></li>
-          <li style="--n:18"><span class="fn">delegate.js</span><span class="bar"></span><span class="what">event delegation</span><span class="num">18</span></li>
-          <li style="--n:10"><span class="fn">dev.js</span><span class="bar"></span><span class="what">opt-in debug logging</span><span class="num">10</span></li>
-          <li style="--n:8"><span class="fn">index.js</span><span class="bar"></span><span class="what">public exports</span><span class="num">8</span></li>
-          <li class="total"><span>9 files · one vendored dependency</span><span>551 / 600</span></li>
+          <li style="--n:156"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/element.js">element.js</a><span class="bar"></span><span class="what">AurilElement base class</span><span class="num">156</span></li>
+          <li style="--n:145"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/store.js">store.js</a><span class="bar"></span><span class="what">observable store</span><span class="num">145</span></li>
+          <li style="--n:87"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/router.js">router.js</a><span class="bar"></span><span class="what">Navigation API router</span><span class="num">87</span></li>
+          <li style="--n:54"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/socket.js">socket.js</a><span class="bar"></span><span class="what">reconnecting WebSocket</span><span class="num">54</span></li>
+          <li style="--n:50"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/html.js">html.js</a><span class="bar"></span><span class="what">escaped template tag</span><span class="num">50</span></li>
+          <li style="--n:36"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/morph.js">morph.js</a><span class="bar"></span><span class="what">Idiomorph wrapper</span><span class="num">36</span></li>
+          <li style="--n:18"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/delegate.js">delegate.js</a><span class="bar"></span><span class="what">event delegation</span><span class="num">18</span></li>
+          <li style="--n:10"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/dev.js">dev.js</a><span class="bar"></span><span class="what">opt-in debug logging</span><span class="num">10</span></li>
+          <li style="--n:8"><a class="fn" href="https://github.com/nogo/auril/blob/main/src/index.js">index.js</a><span class="bar"></span><span class="what">public exports</span><span class="num">8</span></li>
+          <li class="total"><span>9 files, comments included</span><span>564 lines</span></li>
+          <li class="total"><span>plus the morph engine: <a href="https://github.com/nogo/auril/blob/main/src/vendor/idiomorph.js">vendor/idiomorph.js</a>, Idiomorph v0.8.0, pinned</span><span>1,471 lines</span></li>
         </ol>
 
         <dl class="api">
           <dt>html``</dt>
-          <dd>A tagged template returning an HTML string. Values are escaped by default, arrays join, nested templates compose without double-escaping. <code>raw()</code> marks trusted markup — never user input.</dd>
+          <dd>A tagged template that returns an HTML string. Values are escaped by default. Arrays join. Nested templates compose without double-escaping. <code>raw()</code> marks trusted markup, never user input.</dd>
           <dt>morph()</dt>
-          <dd>Updates an element's children to match an HTML string while preserving focus, selection, scroll and node identity. Idiomorph underneath, using <code>moveBefore()</code> where available, so reorders do not restart animations or remount nested components.</dd>
+          <dd>Updates an element's children to match an HTML string. Focus, selection, scroll and node identity survive. Idiomorph does the work, with <code>moveBefore()</code> where the browser has it: a reorder keeps focus and does not remount nested components. A reorder can still restart a running CSS animation.</dd>
           <dt>AurilElement</dt>
-          <dd>A light-DOM custom element base. <code>on()</code> and <code>delegate()</code> auto-remove on disconnect, <code>watch()</code> subscribes to the store, and <code>update()</code> morphs — skipping the work entirely when the rendered string is unchanged, and leaving nested components to render themselves.</dd>
+          <dd>A light-DOM custom element base. <code>on()</code> and <code>delegate()</code> clean up on disconnect. <code>watch()</code> subscribes to the store. <code>update()</code> morphs, and skips the work when the rendered string has not changed. Nested components render themselves.</dd>
           <dt>Store</dt>
-          <dd>One observable state container. Updates batch per microtask, selected keys persist to <code>localStorage</code>, and persisted slices sync across browser tabs.</dd>
+          <dd>One observable state container. Updates batch per microtask. Chosen keys persist to <code>localStorage</code> and sync across tabs.</dd>
           <dt>Router</dt>
-          <dd>Built on the Navigation API and <code>URLPattern</code> — no click hijacking, no <code>popstate</code> juggling. A handler that returns a promise holds the navigation until the new view is in place.</dd>
+          <dd>The Navigation API and <code>URLPattern</code> do the routing. No click hijacking, no <code>popstate</code> juggling. A handler that returns a promise holds the navigation until the new view is in place.</dd>
           <dt>socket()</dt>
-          <dd>A WebSocket to the page's host that reopens itself: retries back off from 0.5 s to 10 s, and a tab coming back or the network returning reconnects at once.</dd>
+          <dd>A WebSocket to the page's host that reopens itself. Retries back off from 0.5 s to 10 s. A tab that comes back, or a network that returns, reconnects at once.</dd>
           <dt>delegate(), dev</dt>
-          <dd>Event delegation from a root element, and <code>[auril]</code>-prefixed debug logging you switch on with <code>?auril-dev</code> in the URL.</dd>
+          <dd>Event delegation from a root element. Debug logging, prefixed <code>[auril]</code>, when you add <code>?auril-dev</code> to the URL.</dd>
         </dl>
       </div>
     </div>
@@ -553,23 +568,28 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <section id="kit">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">05</p><p class="sec-label">The kit</p></div>
+    <div class="sec-head"><p class="sec-num">04</p><p class="sec-label">The kit</p></div>
     <div class="sec-body">
-      <h2>Shared parts outside the budget, copied one at a time</h2>
+      <h2>Shared parts stay out of the kernel.</h2>
       <div class="prose" style="margin-bottom:1.4rem">
         <p class="muted">
-          When two apps carry the same component, it moves to <code>kit/</code>
-          instead of into the kernel. The kit never counts against the 600 lines,
-          the kernel never imports it, and an app copies only the parts it uses.
+          When two apps carry the same component, it moves to <code>kit/</code>,
+          not into the kernel. The kernel never imports it. An app copies only
+          the parts it uses.
+        </p>
+        <p class="muted">
+          The kit also speaks <a href="https://a2ui.org">A2UI</a>, an open format
+          in which an AI agent describes a UI as JSON data. Your app draws that
+          data with its own components. Nothing the agent writes runs as code.
         </p>
       </div>
       <div class="split">
         <ul class="checks">
-          <li><strong>A UI standard.</strong> <code>tokens.css</code> fixes the names (surfaces, text, accent, status, space, type) and leaves the values to each app. <code>base.css</code> styles plain elements and a small class vocabulary. Every rule sits in <code>:where()</code>, so one app class overrides it.</li>
+          <li><strong>A UI standard.</strong> <a href="https://github.com/nogo/auril/blob/main/kit/tokens.css"><code>tokens.css</code></a> fixes the names (surfaces, text, accent, status, space, type) and leaves the values to each app. <a href="https://github.com/nogo/auril/blob/main/kit/base.css"><code>base.css</code></a> styles plain elements and a small class vocabulary. Every rule sits in <code>:where()</code>, so one app class overrides it.</li>
           <li><strong>Named after A2UI.</strong> The classes follow the A2UI basic catalog — <code>row</code>, <code>column</code>, <code>card</code>, <code>field</code>, <code>chips</code> — so an app's own screens and an agent's UI draw from one stylesheet.</li>
-          <li><strong><code>&lt;a2ui-surface&gt;</code>.</strong> Draws an A2UI v1.0 surface from data: all 18 basic components, data binding, checks and actions. Nothing the agent writes runs, and each surface renders in its own shadow root.</li>
-          <li><strong>Confirm and icons.</strong> A two-tap delete with no dialog, and line icons as inline SVG in <code>currentColor</code>.</li>
-          <li><strong>A starter app.</strong> App bar, login, session, offline service worker with an update banner, and one screen built from the recipes in <code>UI.md</code>.</li>
+          <li><strong><a href="https://github.com/nogo/auril/blob/main/kit/a2ui.js"><code>&lt;a2ui-surface&gt;</code></a>.</strong> Draws an A2UI v1.0 surface from data: all 18 basic components, data binding, checks and actions. Nothing the agent writes runs, and each surface renders in its own shadow root.</li>
+          <li><strong>Confirm and icons.</strong> A two-tap delete (<a href="https://github.com/nogo/auril/blob/main/kit/confirm.js"><code>confirm.js</code></a>) with no dialog, and line icons (<a href="https://github.com/nogo/auril/blob/main/kit/icons.js"><code>icons.js</code></a>) as inline SVG in <code>currentColor</code>.</li>
+          <li><strong>A starter app.</strong> App bar, login, session, offline service worker with an update banner, and one screen built from the recipes in <a href="https://github.com/nogo/auril/blob/main/kit/UI.md"><code>UI.md</code></a>.</li>
         </ul>
         <div>
           <figure class="code">
@@ -591,9 +611,9 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <section id="performance">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">06</p><p class="sec-label">What it costs</p></div>
+    <div class="sec-head"><p class="sec-num">05</p><p class="sec-label">What it costs</p></div>
     <div class="sec-body">
-      <h2>DOM morphing vs innerHTML, measured</h2>
+      <h2>Morphing is not free. Here is the bill.</h2>
 
       <div class="figures">
         <div><b>5.6×</b><span>morph vs <code>innerHTML</code> at 250 nodes</span></div>
@@ -624,25 +644,31 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
       <div class="prose" style="margin-top:1.4rem">
         <p>
-          <strong>Yes — morphing costs 5–7× <code>innerHTML</code>.</strong> It does
-          everything <code>innerHTML</code> does and then builds id maps and diffs.
-          That multiplier buys node identity and focus preservation, which
-          <code>innerHTML</code> cannot do at any speed. The benchmark asserts it:
-          after one update, morph keeps both; <code>innerHTML</code> loses both.
+          <strong>Morphing costs 5–7× <code>innerHTML</code>.</strong> It does
+          everything <code>innerHTML</code> does, then builds id maps and diffs.
+          The multiplier buys node identity and focus, which
+          <code>innerHTML</code> cannot keep at any speed. The benchmark checks
+          it: after one update, morph keeps both and <code>innerHTML</code> loses
+          both.
         </p>
         <p>
-          Building the string is free. The cost is applying it, and it tracks
+          Building the string is free. Applying it is not, and the cost follows
           <em>tree size, not change size</em>: changing one row costs 84–97 % of
-          changing every row. So the rule that falls out of the numbers is a
-          single convention — <strong>keep one component's rendered tree under
-          ~250 nodes</strong> and split larger views into several components with
-          scoped <code>watch(selector, cb)</code>. Fan-out is cheap enough to make
-          that trade.
+          changing every row. One rule falls out of the numbers. <strong>Keep a
+          component under ~250 nodes.</strong> Split a larger view into several
+          components, each with a scoped <code>watch(selector, cb)</code>. Fan-out
+          is cheap enough to pay for it.
         </p>
+      </div>
+      <figure class="code" style="max-width:46rem; margin:1.2rem 0">
+        <figcaption><b>a scoped watch</b><span>re-render only when this slice changes</span></figcaption>
+        <pre class="plain"><code class="js"><span class="l">this.watch((s) =&gt; s.todos, () =&gt; this.update());</span></code></pre>
+      </figure>
+      <div class="prose">
         <p class="muted">
           Known limits: Chrome only, one machine, layout and paint excluded,
-          run-to-run spread ~15 %. All of it — including the assumptions that
-          turned out to be wrong — is written down in
+          run-to-run spread ~15 %. Every assumption is written down, including
+          the ones that turned out wrong, in
           <a href="https://github.com/nogo/auril/blob/main/PERFORMANCE.md">PERFORMANCE.md</a>.
         </p>
       </div>
@@ -652,13 +678,14 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <section id="install">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">07</p><p class="sec-label">Get it</p></div>
+    <div class="sec-head"><p class="sec-num">06</p><p class="sec-label">Get it</p></div>
     <div class="sec-body">
-      <h2>You do not install auril.js — you copy it</h2>
+      <h2>Copy it. Don't install it.</h2>
       <div class="prose" style="margin-bottom:1.4rem">
         <p class="muted">
-          The kernel is vendored into each app deliberately: no registry, no
-          transitive dependencies, no surprise upgrade.
+          auril lives inside your app, as files you own. No registry. No
+          transitive dependencies. No surprise upgrade. To upgrade, copy again
+          and read the diff.
         </p>
       </div>
 
@@ -672,8 +699,11 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
             <figcaption><b>import it</b><span>relative path, no resolver</span></figcaption>
             <pre class="plain"><code class="js"><span class="l"><span class="tok-key">import</span> { html, AurilElement, Store } <span class="tok-key">from</span> <span class="tok-str">'./auril/index.js'</span>;</span></code></pre>
           </figure>
+          <p class="muted" style="font-size:.875rem; margin:.9rem 0 .5rem">
+            Apps need no Bun and no Node. Any static file server runs them.
+          </p>
           <figure class="code">
-            <figcaption><b>work on the kernel</b><span>live reload, SPA fallback</span></figcaption>
+            <figcaption><b>work on the kernel</b><span>optional · Bun only for hacking on auril itself</span></figcaption>
             <pre class="plain"><code class="sh"><span class="l">bun serve.js   <span class="tok-com"># http://localhost:8000/</span></span><span class="l">bun test       <span class="tok-com"># happy-dom unit tests</span></span><span class="l">bun run bench  <span class="tok-com"># browser benchmarks</span></span></code></pre>
           </figure>
         </div>
@@ -681,17 +711,17 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
         <div class="card">
           <h3>Types without a build</h3>
           <p>
-            Type annotations live in JSDoc comments inside the <code>.js</code>
-            files, so any TypeScript-aware editor gives autocomplete and
-            shape-checking with nothing to compile. <code>Store</code> is generic:
-            its state shape flows from the defaults you pass.
+            Types live in JSDoc comments inside the <code>.js</code> files. Any
+            TypeScript-aware editor gives autocomplete and type checks, with
+            nothing to compile. <code>Store</code> is generic: its state shape
+            comes from the defaults you pass.
           </p>
           <h3>Debugging</h3>
           <p>
-            Add <code>?auril-dev</code> to any URL for <code>[auril]</code>-prefixed
-            logging of connects, updates, store patches and route resolutions —
-            plus live stores on <code>globalThis.__auril</code> for poking from
-            the console.
+            Add <code>?auril-dev</code> to any URL. auril then logs connects,
+            updates, store patches and routes, each prefixed <code>[auril]</code>.
+            The live stores sit on <code>globalThis.__auril</code>, ready for the
+            console.
           </p>
           <p>
             <a class="go" href="https://github.com/nogo/auril/blob/main/FRAMEWORK.md">Read the full contract →</a>
@@ -704,16 +734,20 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <section id="limits">
   <div class="wrap sec">
-    <div class="sec-head"><p class="sec-num">08</p><p class="sec-label">Honest limits</p></div>
+    <div class="sec-head"><p class="sec-num">07</p><p class="sec-label">Honest limits</p></div>
     <div class="sec-body">
       <h2>When auril.js is the wrong tool</h2>
+      <div class="prose" style="margin-bottom:1rem">
+        <p class="muted">Every tool has an edge. Here is where this one ends.</p>
+      </div>
       <ul class="checks plain" style="max-width:44rem">
         <li><strong>You need old browsers.</strong> <code>Router</code> requires the Navigation API and <code>URLPattern</code> — Baseline newly available 2026 (Chrome 102+, Firefox 147+, Safari 26.2+), with no fallback.</li>
-        <li><strong>You need server rendering.</strong> auril renders in the browser. There is no SSR story and none is planned.</li>
-        <li><strong>You have views that genuinely cannot be split under ~250 nodes.</strong> Morphing walks the whole tree every update; a 1000-node component pays ~30 ms per update under throttle.</li>
-        <li><strong>You are a team that needs an ecosystem.</strong> No plugins, no devtools extension, no Stack Overflow answers. The compensation is that the whole thing is 551 lines you can read.</li>
+        <li><strong>You need server rendering.</strong> auril renders in the browser. There is no SSR, and none is planned.</li>
+        <li><strong>You reorder large lists of components in Safari.</strong> Safari has no <code>moveBefore()</code>, so a reorder there remounts the components it moves.</li>
+        <li><strong>Your views cannot be split under ~250 nodes.</strong> Morphing walks the whole tree on every update. A 1,000-node component pays ~30 ms per update under throttle.</li>
+        <li><strong>You are a team that needs an ecosystem.</strong> No plugins, no devtools extension, no Stack Overflow answers. In return, you can read all of it yourself.</li>
         <li><strong>You want semver and a registry.</strong> Vendoring is the distribution model, on purpose.</li>
-        <li><strong>You want a framework that grows with you.</strong> This one is near-frozen by design. If your app outgrows it, the exit is the same as the entry: plain ES modules over web standards, so you leave with your code intact.</li>
+        <li><strong>You want a framework that grows with you.</strong> This one is near-frozen by design. If your app outgrows it, the exit is the entry in reverse: plain ES modules on web standards. You leave with your code intact.</li>
       </ul>
     </div>
   </div>
@@ -723,15 +757,10 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 <footer>
   <div class="wrap">
     <p>
-      MIT licensed. <code>src/vendor/idiomorph.js</code> is
-      <a href="https://github.com/bigskysoftware/idiomorph">Idiomorph</a> v0.7.4
+      MIT licensed. <a href="https://github.com/nogo/auril/blob/main/src/vendor/idiomorph.js"><code>src/vendor/idiomorph.js</code></a> is
+      <a href="https://github.com/bigskysoftware/idiomorph">Idiomorph</a> v0.8.0
       under Zero-Clause BSD — the one dependency, vendored and pinned.
       The kit's icons are drawn from <a href="https://lucide.dev">Lucide</a> (ISC).
-    </p>
-    <p>
-      This page ships no JavaScript at all: static HTML and one stylesheet. The
-      framework runs on the <a href="examples/">examples</a>, where you can see
-      it work.
     </p>
     <p class="sig"><a href="https://github.com/nogo/auril">github.com/nogo/auril</a></p>
   </div>
@@ -739,5 +768,7 @@ footer .sig { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em
 
 <div class="ruler"></div>
 
+<script type="module" src="examples/counter/app.js"></script>
+<script type="module" src="site.js"></script>
 </body>
 </html>
